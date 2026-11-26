@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f0ebdf">
+<link rel="icon" href="data:,">
+<title>一字成曲</title>
+<style>
+  :root {
+    color-scheme: light;
+    --linen: #f0ebdf;
+    --paper: #f9f3e7;
+    --ink: #262721;
+    --muted: #615d52;
+    --rule: #c9beaa;
+    --red: #983624;
+    --panel: #272a23;
+    --panel-ink: #f7efdf;
+    --panel-muted: #c4bead;
+    --panel-rule: #585a4e;
+    --serif: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", SimSun, serif;
+    --sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 14% 6%, #f8f1e2 0%, transparent 52%), var(--linen);
+    color: var(--ink);
+    font: 15px/1.55 var(--sans);
+  }
+  button {
+    appearance: none;
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 0 15px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    touch-action: manipulation;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 2px solid #bc562e; outline-offset: 4px; }
+  button:active:not(:disabled) { filter: brightness(.93); }
+  .wrap { width: calc(100% - 64px); max-width: 1032px; margin: auto; }
+  .page-head {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 16px var(--serif); letter-spacing: .09em; }
+  .seal {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    place-items: center;
+    border: 1px solid var(--red);
+    border-radius: 3px 4px 3px 2px;
+    background: var(--red);
+    color: #fff7e8;
+    font: 700 17px var(--serif);
+    box-shadow: inset 0 0 0 2px var(--red), inset 0 0 0 3px #f0bc9b;
+  }
+  .hero { display: grid; gap: 10px; margin: 33px 0 25px; }
+  h1, h2, p { margin: 0; }
+  h1 {
+    font: 800 clamp(52px, 8vw, 91px)/1.05 var(--serif);
+    letter-spacing: .045em;
+  }
+  .hero p { font-size: 16px; color: var(--muted); }
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  .writing, .listening { min-width: 0; border-radius: 8px; }
+  .writing { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--rule); background: #f7efe1; }
+  .section-head, .time, .sound-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h2 { font: 750 23px/1.2 var(--serif); letter-spacing: .04em; }
+  .tones, .edit-buttons { display: flex; align-items: center; gap: 8px; }
+  .paper {
+    position: relative;
+    isolate: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1.28;
+    border: 1px solid #d6c2a8;
+    border-radius: 2px;
+    background: radial-gradient(ellipse at 66% 27%, #fffaee 0%, transparent 62%), #f4e7d0;
+  }
+  .paper::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: repeating-linear-gradient(17deg, #9b713017 0 1px, transparent 1px 8px);
+    opacity: .23;
+    pointer-events: none;
+    content: "";
+  }
+  .tile {
+    position: relative;
+    width: 74%;
+    max-width: 344px;
+    aspect-ratio: 1;
+  }
+  .tile::before {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #b569508a;
+    background:
+      linear-gradient(45deg, transparent calc(50% - .5px), #b5654335 50%, transparent calc(50% + .5px)),
+      linear-gradient(135deg, transparent calc(50% - .5px), #b5654335 50%, transparent calc(50% + .5px)),
+      linear-gradient(90deg, transparent calc(50% - .7px), #b565435a calc(50% - .7px) calc(50% + .7px), transparent calc(50% + .7px)),
+      linear-gradient(transparent calc(50% - .7px), #b565435a calc(50% - .7px) calc(50% + .7px), transparent calc(50% + .7px));
+    pointer-events: none;
+    content: "";
+  }
+  #ink {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #board-note { font-size: 13px; color: var(--muted); }
+  .edit-buttons button { padding: 0 11px; border-color: #dacdb9; }
+  .edit-buttons button:hover:not(:disabled) { background: #eadcc4; }
+  .listening {
+    display: grid;
+    align-content: start;
+    gap: 17px;
+    padding: 22px;
+    border: 1px solid var(--panel);
+    background: radial-gradient(ellipse at top right, #3b3d31 0%, transparent 70%), var(--panel);
+    color: var(--panel-ink);
+  }
+  .listening p, .time, .mix-label { color: var(--panel-muted); }
+  .listening p, .mix-label { font-size: 13px; }
+  .chart {
+    position: relative;
+    width: 100%;
+    height: 136px;
+    border: 1px solid var(--panel-rule);
+    border-radius: 4px;
+    overflow: hidden;
+    background: #1e211c;
+  }
+  #score { display: block; width: 100%; height: 100%; }
+  #score-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--panel-muted);
+    pointer-events: none;
+  }
+  .time { font: 13px/1.1 ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 11px; }
+  .tone-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .tones button { border-color: var(--panel-rule); padding: 0 12px; }
+  .tones button:hover:not(:disabled) { border-color: #d6a685; }
+  .tones button[aria-pressed=true] { background: #e9d9ba; color: #272a23; border-color: #e9d9ba; }
+  .sound-tools { align-items: stretch; padding-top: 2px; }
+  .play {
+    flex: 1 1 146px;
+    font-weight: 700;
+    background: #df9c66;
+    border-color: #df9c66;
+    color: #241a14;
+  }
+  .play:hover:not(:disabled) { background: #f1b27c; }
+  .mobile-play .play { width: 100%; }
+  .play-icon { display: inline-block; margin-right: 7px; }
+  .play-icon::before { content: "▶"; }
+  .playing .play-icon::before { content: "■"; }
+  .export { flex: 0 1 auto; border-color: #81806f; }
+  .export:hover:not(:disabled) { background: #444538; }
+  .message { min-height: 2.2em; }
+  .foot { margin: 14px 0 27px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 760px) {
+    .wrap { width: calc(100% - 32px); }
+    .page-head { min-height: 62px; }
+    .hero { margin: 23px 0 19px; }
+    .studio { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .writing, .listening { padding: 14px; gap: 12px; }
+    .paper { aspect-ratio: 1.12; }
+    .chart { height: 112px; }
+  }
+  @media (max-width: 375px) {
+    .wrap { width: calc(100% - 24px); }
+    .writing, .listening { padding: 11px; }
+    .tones button, .edit-buttons button { padding-inline: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <div class="brand"><span class="seal" aria-hidden="true">声</span><span>笔触实验</span></div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>一字成曲</h1>
+      <p>写一个字，听听自己的落笔节奏。</p>
+    </div>
+
+    <div class="studio">
+      <section class="writing" aria-labelledby="writing-title">
+        <div class="section-head">
+          <h2 id="writing-title">写字纸</h2>
+          <div class="edit-buttons">
+            <button id="undo" type="button" disabled>撤一笔</button>
+            <button id="clear" type="button" disabled>清空</button>
+          </div>
+        </div>
+        <div class="paper">
+          <div class="tile">
+            <canvas id="ink" role="img" aria-label="米字格写字区" aria-describedby="board-note">用手指或鼠标在米字格里写字。</canvas>
+          </div>
+        </div>
+        <p id="board-note">用手指或鼠标在米字格里写字</p>
+        <div id="mobile-play" class="mobile-play" hidden></div>
+      </section>
+
+      <section class="listening" aria-labelledby="listening-title">
+        <h2 id="listening-title">听笔迹</h2>
+        <p>落笔先后决定节奏，在纸上写得越高，音也越高。</p>
+        <div>
+          <div class="chart">
+            <canvas id="score" role="img" aria-label="音符时间和音高图"></canvas>
+            <p id="score-empty">落笔后生成音轨</p>
+          </div>
+          <div class="time"><span id="progress">0.0 秒</span><span id="duration">—</span></div>
+        </div>
+        <div class="tone-row">
+          <span class="mix-label" id="tone-label">音色</span>
+          <div class="tones" role="group" aria-labelledby="tone-label">
+            <button type="button" data-tone="wood" aria-pressed="true">木音</button>
+            <button type="button" data-tone="string" aria-pressed="false">拨弦</button>
+          </div>
+        </div>
+        <div class="sound-tools" id="sound-tools">
+          <button class="play" id="play" type="button" disabled><span class="play-icon" aria-hidden="true"></span><span id="play-label">播放笔迹</span></button>
+          <button class="export" id="export" type="button" disabled>下载 WAV</button>
+        </div>
+        <p class="message" id="message" role="status"></p>
+      </section>
+    </div>
+
+    <p class="foot">笔迹和声音在当前浏览器生成。刷新页面会清空草稿。</p>
+  </main>
+</div>
+
+<script>
+(() => {
+  const ink = document.querySelector('#ink');
+  const scoreCanvas = document.querySelector('#score');
+  const inkContext = ink.getContext('2d');
+  const scoreContext = scoreCanvas.getContext('2d');
+  const toneButtons = [...document.querySelectorAll('[data-tone]')];
+  const byId = id => document.getElementById(id);
+  const playButton = byId('play');
+  const exportButton = byId('export');
+  const undoButton = byId('undo');
+  const clearButton = byId('clear');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrowLayout = window.matchMedia('(max-width: 760px)');
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  const OfflineEngine = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+
+  const writing = [];
+  const scale = [55, 57, 60, 62, 64, 67, 69, 72, 74, 76, 79];
+  let tone = 'wood';
+  let pointer = null;
+  let rendered = null;
+  let audioContext = null;
+  let playback = null;
+  let playRequest = 0;
+  let frame = 0;
+  let drawingFrame = 0;
+  let exporting = false;
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  function makeScore(strokes) {
+    if (!strokes.length) return null;
+    let timelineEnd = 0;
+    let previousEnd = null;
+    const track = strokes.map(stroke => {
+      const start = stroke[0].time;
+      const gap = previousEnd === null ? .09 : clamp((start - previousEnd) / 1000, .04, 1.25);
+      const startAt = timelineEnd + gap;
+      previousEnd = stroke[stroke.length - 1].time;
+      timelineEnd = startAt + (previousEnd - start) / 1000;
+      return stroke.map(point => ({ ...point, at: startAt + (point.time - start) / 1000 }));
+    });
+    const rate = Math.max(1, timelineEnd / 14.15);
+    const notes = [];
+    for (const stroke of track) {
+      let lastNotePoint = null;
+      for (const point of stroke) {
+        point.at /= rate;
+        const pitchIndex = Math.round((1 - point.y) * (scale.length - 1));
+        if (lastNotePoint) {
+          const interval = point.at - lastNotePoint.at;
+          if (interval < .115 || distance(point, lastNotePoint) < .058) continue;
+          if (interval < .24 && pitchIndex === lastNotePoint.pitchIndex) continue;
+        }
+        notes.push({
+          at: point.at,
+          pitch: scale[pitchIndex],
+          pitchIndex,
+          level: point.pressure === null ? .65 : .48 + point.pressure * .42,
+        });
+        lastNotePoint = { ...point, pitchIndex };
+      }
+    }
+    return { track, notes, duration: Math.max(.9, timelineEnd / rate + .72) };
+  }
+
+  function setCanvasSize(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 3);
+    const width = Math.max(1, Math.round(rect.width * ratio));
+    const height = Math.max(1, Math.round(rect.height * ratio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+  }
+
+  function brushWidth(point, previous) {
+    if (point.pressure !== null) return .011 + point.pressure * .048;
+    if (!previous) return .027;
+    const velocity = distance(point, previous) / Math.max(5, point.time - previous.time);
+    return clamp(.039 - velocity * 8.1, .013, .039);
+  }
+
+  function paintInk(strokes, reveal = Infinity) {
+    const context = inkContext;
+    context.setTransform(ink.width, 0, 0, ink.height, 0, 0);
+    context.clearRect(0, 0, 1, 1);
+    context.strokeStyle = '#292820';
+    context.fillStyle = context.strokeStyle;
+    context.lineCap = 'round';
+    for (const stroke of strokes) {
+      const first = stroke[0];
+      if (first.at > reveal) break;
+      let previousWidth = brushWidth(first);
+      context.beginPath();
+      context.arc(first.x, first.y, previousWidth / 2, 0, Math.PI * 2);
+      context.fill();
+      for (let index = 1; index < stroke.length; index += 1) {
+        const previous = stroke[index - 1];
+        const current = stroke[index];
+        const fraction = current.at > reveal
+          ? clamp((reveal - previous.at) / (current.at - previous.at), 0, 1) : 1;
+        if (fraction === 0) break;
+        const width = brushWidth(current, previous);
+        previousWidth = previousWidth * .56 + width * .44;
+        context.lineWidth = previousWidth;
+        context.beginPath();
+        context.moveTo(previous.x, previous.y);
+        context.lineTo(
+          previous.x + fraction * (current.x - previous.x),
+          previous.y + fraction * (current.y - previous.y),
+        );
+        context.stroke();
+        if (fraction < 1) break;
+      }
+    }
+  }
+
+  function paintScore(score, elapsed = null) {
+    const context = scoreContext;
+    const width = scoreCanvas.width;
+    const height = scoreCanvas.height;
+    const inset = 15 * Math.min(window.devicePixelRatio || 1, 3);
+    const x = fraction => inset + (width - inset * 2) * fraction;
+    const y = fraction => inset + (height - inset * 2) * fraction;
+    context.clearRect(0, 0, width, height);
+    context.strokeStyle = '#414337';
+    context.lineWidth = 1;
+    for (let line = 0; line < 5; line += 1) {
+      context.beginPath();
+      context.moveTo(x(0), y(line / 4));
+      context.lineTo(x(1), y(line / 4));
+      context.stroke();
+    }
+    if (!score) return;
+
+    for (const note of score.notes) {
+      const position = note.at / score.duration;
+      const pitch = 1 - note.pitchIndex / (scale.length - 1);
+      const accent = elapsed === null || note.at <= elapsed;
+      context.fillStyle = accent ? '#e8a877' : '#8b7860';
+      context.beginPath();
+      context.arc(x(position), y(pitch), inset * (accent ? .26 : .20), 0, Math.PI * 2);
+      context.fill();
+    }
+    if (elapsed !== null) {
+      const playhead = x(clamp(elapsed / score.duration, 0, 1));
+      context.strokeStyle = '#f0c092';
+      context.beginPath();
+      context.moveTo(playhead, y(0));
+      context.lineTo(playhead, y(1));
+      context.stroke();
+    }
+  }
+
+  function setMessage(value) {
+    byId('message').textContent = value;
+  }
+
+  function paint() {
+    if (playback && rendered && !reducedMotion.matches) {
+      paintInk(rendered.track, playback.elapsed);
+    } else {
+      paintInk(writing);
+    }
+    paintScore(rendered, playback ? playback.elapsed : null);
+  }
+
+  function queuePaint() {
+    if (drawingFrame) return;
+    drawingFrame = requestAnimationFrame(() => {
+      drawingFrame = 0;
+      paint();
+    });
+  }
+
+  function refresh() {
+    rendered = makeScore(writing);
+    const editable = writing.length > 0;
+    undoButton.disabled = !editable || pointer !== null;
+    clearButton.disabled = !editable || pointer !== null;
+    playButton.disabled = !rendered || pointer !== null;
+    exportButton.disabled = !rendered || exporting || pointer !== null;
+    byId('score-empty').hidden = Boolean(rendered);
+    byId('board-note').textContent = editable
+      ? writing.length + ' 笔 · 可以继续写或点击播放'
+      : '用手指或鼠标在米字格里写字';
+    byId('progress').textContent = '0.0 秒';
+    byId('duration').textContent = rendered ? '共 ' + rendered.duration.toFixed(1) + ' 秒' : '—';
+    scoreCanvas.setAttribute('aria-label', rendered ? rendered.notes.length + ' 个音符的时间和音高图' : '空白音符图');
+    paint();
+  }
+
+  function getPoint(event, bounds) {
+    const pressure = event.pointerType === 'pen' && event.pressure > 0 && event.pressure !== .5
+      ? event.pressure : null;
+    return {
+      x: clamp((event.clientX - bounds.left) / bounds.width, 0, 1),
+      y: clamp((event.clientY - bounds.top) / bounds.height, 0, 1),
+      time: event.timeStamp,
+      pressure,
+    };
+  }
+
+  ink.addEventListener('pointerdown', event => {
+    if (pointer || event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault();
+    stopPlayback();
+    const bounds = ink.getBoundingClientRect();
+    const stroke = [getPoint(event, bounds)];
+    writing.push(stroke);
+    pointer = { id: event.pointerId, stroke, bounds };
+    ink.setPointerCapture(event.pointerId);
+    setMessage('');
+    refresh();
+  });
+
+  function capturePoint(event) {
+    const point = getPoint(event, pointer.bounds);
+    const previous = pointer.stroke[pointer.stroke.length - 1];
+    if (distance(point, previous) < .002 || point.time < previous.time) return;
+    pointer.stroke.push(point);
+  }
+
+  ink.addEventListener('pointermove', event => {
+    if (pointer?.id !== event.pointerId) return;
+    const events = event.getCoalescedEvents?.() || [];
+    if (events.length) {
+      for (const sampleEvent of events) capturePoint(sampleEvent);
+    } else {
+      capturePoint(event);
+    }
+    queuePaint();
+  });
+
+  function finishStroke(event) {
+    if (pointer?.id !== event.pointerId) return;
+    if (event.type === 'pointerup') capturePoint(event);
+    pointer = null;
+    refresh();
+  }
+
+  ink.addEventListener('pointerup', finishStroke);
+  ink.addEventListener('pointercancel', finishStroke);
+  ink.addEventListener('lostpointercapture', finishStroke);
+
+  function scheduleScore(context, output, score, sound, startAt) {
+    const endGain = .0001;
+    for (const note of score.notes) {
+      const time = startAt + note.at;
+      const frequency = 440 * 2 ** ((note.pitch - 69) / 12);
+      const pluck = sound === 'string';
+      const end = time + (pluck ? .51 : .29);
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(endGain, time);
+      gain.gain.exponentialRampToValueAtTime(note.level * (pluck ? .18 : .23), time + .009);
+      gain.gain.exponentialRampToValueAtTime(endGain, end);
+      gain.connect(output);
+      const fundamental = context.createOscillator();
+      fundamental.type = pluck ? 'triangle' : 'sine';
+      fundamental.frequency.value = frequency;
+      fundamental.connect(gain);
+      fundamental.start(time);
+      fundamental.stop(end);
+      const harmonic = context.createOscillator();
+      const color = context.createGain();
+      harmonic.type = 'sine';
+      harmonic.frequency.value = frequency * (pluck ? 2 : 3.98);
+      color.gain.setValueAtTime(pluck ? .16 : .26, time);
+      color.gain.exponentialRampToValueAtTime(endGain, time + (pluck ? .14 : .09));
+      harmonic.connect(color).connect(gain);
+      harmonic.start(time);
+      harmonic.stop(end);
+    }
+  }
+
+  function setPlayButton(isPlaying) {
+    playButton.classList.toggle('playing', isPlaying);
+    byId('play-label').textContent = isPlaying ? '停止播放' : '播放笔迹';
+  }
+
+  function stopPlayback() {
+    playRequest += 1;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    if (playback) {
+      playback.output.disconnect();
+      playback = null;
+    }
+    setPlayButton(false);
+    byId('progress').textContent = '0.0 秒';
+  }
+
+  function tick() {
+    if (!playback) return;
+    const elapsed = Math.max(0, audioContext.currentTime - playback.startAt);
+    if (elapsed >= playback.score.duration) {
+      const duration = playback.score.duration;
+      stopPlayback();
+      byId('progress').textContent = duration.toFixed(1) + ' 秒';
+      setMessage('播放结束。');
+      paint();
+      return;
+    }
+    playback.elapsed = elapsed;
+    byId('progress').textContent = elapsed.toFixed(1) + ' 秒';
+    paint();
+    frame = requestAnimationFrame(tick);
+  }
+
+  async function play() {
+    if (!rendered || pointer) return;
+    stopPlayback();
+    const request = playRequest;
+    try {
+      if (!AudioEngine) throw new Error('Web Audio unavailable');
+      audioContext ||= new AudioEngine();
+      if (audioContext.state !== 'running') await audioContext.resume();
+      if (request !== playRequest) return;
+      const output = audioContext.createGain();
+      output.gain.value = .78;
+      output.connect(audioContext.destination);
+      const startAt = audioContext.currentTime + .025;
+      scheduleScore(audioContext, output, rendered, tone, startAt);
+      playback = { output, startAt, elapsed: 0, score: rendered };
+      setPlayButton(true);
+      setMessage('正在回放笔迹。');
+      tick();
+    } catch {
+      if (request !== playRequest) return;
+      setMessage('当前浏览器无法播放声音，可以试试 Chrome 或 Safari。');
+    }
+  }
+
+  function waveFile(buffer) {
+    const samples = buffer.getChannelData(0);
+    const bytes = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(bytes);
+    function label(offset, value) {
+      for (let i = 0; i < value.length; i += 1) view.setUint8(offset + i, value.charCodeAt(i));
+    }
+    label(0, 'RIFF');
+    view.setUint32(4, bytes.byteLength - 8, true);
+    label(8, 'WAVE');
+    label(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, buffer.sampleRate, true);
+    view.setUint32(28, buffer.sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    label(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    for (let index = 0; index < samples.length; index += 1) {
+      const sampleValue = clamp(samples[index], -1, 1);
+      view.setInt16(44 + index * 2, sampleValue * (sampleValue < 0 ? 32768 : 32767), true);
+    }
+    return new Blob([bytes], { type: 'audio/wav' });
+  }
+
+  async function exportWave() {
+    if (!rendered || exporting || pointer) return;
+    if (!OfflineEngine) {
+      setMessage('当前浏览器无法导出 WAV。');
+      return;
+    }
+    exporting = true;
+    exportButton.disabled = true;
+    exportButton.textContent = '生成中…';
+    const score = rendered;
+    const sampleRate = 44100;
+    try {
+      const offline = new OfflineEngine(1, Math.ceil(score.duration * sampleRate), sampleRate);
+      const output = offline.createGain();
+      output.gain.value = .78;
+      output.connect(offline.destination);
+      scheduleScore(offline, output, score, tone, 0);
+      const url = URL.createObjectURL(waveFile(await offline.startRendering()));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = '一字成曲.wav';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setMessage('已生成 WAV 文件。');
+    } catch {
+      setMessage('音频生成失败，请再试一次。');
+    } finally {
+      exporting = false;
+      exportButton.textContent = '下载 WAV';
+      exportButton.disabled = !rendered || pointer !== null;
+    }
+  }
+
+  toneButtons.forEach(button => button.addEventListener('click', () => {
+    if (pointer || button.dataset.tone === tone) return;
+    const replay = Boolean(playback);
+    stopPlayback();
+    tone = button.dataset.tone;
+    toneButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    paint();
+    if (replay) {
+      play();
+    } else {
+      setMessage('已切换为' + button.textContent + '。');
+    }
+  }));
+
+  playButton.addEventListener('click', () => {
+    if (playback) {
+      stopPlayback();
+      paint();
+      setMessage('已停止播放。');
+    } else {
+      play();
+    }
+  });
+
+  undoButton.addEventListener('click', () => {
+    if (pointer) return;
+    stopPlayback();
+    writing.pop();
+    refresh();
+    setMessage('已撤掉最后一笔。');
+  });
+
+  clearButton.addEventListener('click', () => {
+    if (pointer) return;
+    stopPlayback();
+    writing.length = 0;
+    refresh();
+    setMessage('已清空写字纸。');
+  });
+
+  exportButton.addEventListener('click', exportWave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && playback) {
+      stopPlayback();
+      paint();
+      setMessage('页面切到后台，已停止播放。');
+    }
+  });
+
+  function placePlayButton() {
+    const mobile = byId('mobile-play');
+    mobile.hidden = !narrowLayout.matches;
+    if (narrowLayout.matches) {
+      mobile.append(playButton);
+    } else {
+      byId('sound-tools').prepend(playButton);
+    }
+  }
+
+  if (narrowLayout.addEventListener) {
+    narrowLayout.addEventListener('change', placePlayButton);
+  } else {
+    narrowLayout.addListener(placePlayButton);
+  }
+  placePlayButton();
+
+  const resize = () => {
+    setCanvasSize(ink);
+    setCanvasSize(scoreCanvas);
+    paint();
+  };
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(resize);
+    observer.observe(ink);
+    observer.observe(scoreCanvas);
+  } else {
+    window.addEventListener('resize', resize);
+  }
+  resize();
+  refresh();
+})();
+</script>
+</body>
+</html>
